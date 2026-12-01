@@ -1,0 +1,28 @@
+name: Bone Lab tests
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  kinematics:
+    name: Kinematics and GTK tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install native build and display dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends \
+            gcc make libc6-dev gir1.2-gtk-3.0 python3-gi \
+            fonts-dejavu-core fonts-dejavu-extra xauth xvfb
+      - name: Build and test on a virtual display
+        env:
+          GDK_BACKEND: x11
+          NO_AT_BRIDGE: '1'
+        # Use the system Python that provides the GTK bindings.
+        run: PATH=/usr/bin:/bin xvfb-run -a make check-all
